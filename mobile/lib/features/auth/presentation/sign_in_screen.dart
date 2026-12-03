@@ -154,7 +154,7 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
                           TextButton(onPressed: () => context.go('/register'), child: const Text('Create account')),
                         ],
                       ),
-                      if (AppConfig.useAuthEmulator) _DemoAccounts(onPick: _fillDemo),
+                      if (AppConfig.showDemoAccounts) _DemoAccounts(onPick: _fillDemo),
                     ],
                   ),
                 ),
@@ -207,7 +207,7 @@ class _DemoAccounts extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text('DEMO ACCOUNTS · LOCAL EMULATOR', style: AppText.overline),
+          const Text('DEMO ACCOUNTS', style: AppText.overline),
           const SizedBox(height: Space.xs),
           Wrap(
             spacing: Space.xs,

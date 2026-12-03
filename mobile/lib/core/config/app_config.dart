@@ -16,6 +16,9 @@ abstract final class AppConfig {
   /// Uses the Firebase Auth Emulator unless a real project is configured.
   static const useAuthEmulator = bool.fromEnvironment('USE_AUTH_EMULATOR', defaultValue: true);
 
+  /// One-tap demo logins on the sign-in screen: always with the emulator, opt-in for a hosted demo build.
+  static const showDemoAccounts = bool.fromEnvironment('SHOW_DEMO_ACCOUNTS', defaultValue: useAuthEmulator);
+
   static const _fbApiKey = String.fromEnvironment('FIREBASE_API_KEY');
   static const _fbAppId = String.fromEnvironment('FIREBASE_APP_ID');
   static const _fbProjectId = String.fromEnvironment('FIREBASE_PROJECT_ID', defaultValue: 'demo-localcart');
