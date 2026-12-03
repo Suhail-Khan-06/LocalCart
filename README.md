@@ -7,9 +7,17 @@ from the same Flutter app. Backed by a Node.js/Express REST API and PostgreSQL.
 
 **Flutter 3.50 · Riverpod 3 · GoRouter · Dio · Node 22 · Express 5 · TypeScript · PostgreSQL 17 · Firebase Auth · OpenStreetMap**
 
-> Runs fully on a laptop at ₹0: embedded PostgreSQL, the Firebase Auth **emulator** and a **simulated** payment gateway.
-> Payments are simulated (no money moves, and the app says so on every payment screen). The app is not deployed;
-> see [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).
+[![CI](https://github.com/Suhail-Khan-06/LocalCart/actions/workflows/ci.yml/badge.svg)](https://github.com/Suhail-Khan-06/LocalCart/actions/workflows/ci.yml)
+
+## Try it
+
+- **Android APK:** download `localcart-demo.apk` from the [latest release](https://github.com/Suhail-Khan-06/LocalCart/releases/latest) and sideload it.
+  Tap a demo account on the sign-in screen (password `Demo@1234`).
+- **Live API:** [`https://localcart-api-4wp7.onrender.com/health`](https://localcart-api-4wp7.onrender.com/health), hosted on free tiers
+  (Render + Neon PostgreSQL + Firebase Auth). The free server sleeps when idle, so **the first request can take about a minute**.
+
+> Payments are **simulated**: no money moves, and the app says so on every payment screen. The demo accounts are shared,
+> so data you see may have been changed by other visitors. Everything also runs fully on a laptop at ₹0 (see below).
 
 ## Screenshots
 
@@ -60,13 +68,14 @@ More in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) (diagrams, schema, flows) a
 | Flutter customer app | ✅ done; tested by hand on the emulator |
 | Flutter merchant console | ✅ done; tested by hand on the emulator |
 | Location: GPS, OSM map picker, delivery map | ✅ done; tested on the emulator with a mocked GPS fix |
-| Release APK | ✅ builds (`flutter build apk --release`) and runs on the emulator |
+| Release APK | ✅ built against the hosted API; signs in and loads live data on the emulator |
 | Automated checks | ✅ `flutter analyze` clean, 63 Flutter tests, ESLint + `tsc` clean |
-| CI (GitHub Actions) | ⚠️ workflow written, **not run yet** (repository not pushed) |
+| CI (GitHub Actions) | ✅ passing (backend against a PostgreSQL service container; Flutter analyze and tests) |
+| Hosting | ✅ API on Render (free), PostgreSQL on Neon (free), Firebase Auth (Spark); live checkout tested with real sign-ins |
 | Razorpay test mode | ⚠️ server provider written and unit-tested with mocked HTTP; **not** run against Razorpay; the app has no Razorpay checkout yet |
 | Push notifications (FCM) | ⚠️ server sender + device-token API written, **not** verified; the app doesn't register for push. In-app notifications work. |
-| Google sign-in | ⚠️ code path exists; needs a real Firebase project (the emulator only fakes it) |
-| Physical device, hosting | ❌ not done; steps in [DEPLOYMENT.md](docs/DEPLOYMENT.md) |
+| Google sign-in | ⚠️ code path exists; not enabled or tested in the hosted Firebase project |
+| Physical phone | ❌ not tested (emulator only) |
 
 ## Run it locally (Windows / macOS / Linux)
 

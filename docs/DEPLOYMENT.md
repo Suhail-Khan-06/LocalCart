@@ -1,8 +1,24 @@
 # Deployment guide
 
-> **Status: LocalCart is not deployed.** There is no public URL. Everything has been built and tested locally
-> (Windows 11, Android emulator). The steps below are the intended, ₹0 path. They have **not** been executed yet,
-> so treat them as a checklist, not a record.
+## Current deployment (2026-12-03)
+
+| Piece | Where | Plan |
+|---|---|---|
+| API | https://localcart-api-4wp7.onrender.com (Render web service `localcart-api`, Singapore, from `render.yaml`) | Free |
+| PostgreSQL | Neon project `localcart`, AWS ap-southeast-1 (Singapore), pooled endpoint | Free |
+| Auth | Firebase project `localcart-demo-835b` (Email/Password; separate from every other project on the account) | Spark (free) |
+| App | `localcart-demo.apk` on GitHub Releases, built with `--dart-define-from-file=env/prod.json` | — |
+
+Verified after deploying: `/health` OK; public catalogue and product photos load; demo customer and merchant sign in
+with real Firebase ID tokens; a customer gets `403` on merchant routes; a forged token gets `401 INVALID_TOKEN`; a full
+checkout (cart → order → simulated payment → server verification) ended with the order `placed`; the release APK
+signed in and loaded live data on the Android emulator. No payment method was added to any account.
+
+The schema and demo data were created **from the laptop** (`migrate` + `seed` against the Neon URL). The demo users
+were created in Firebase with the REST sign-up endpoint, and the seeded `users.firebase_uid` values were updated to
+their real UIDs (the seed's fixed UIDs only exist in the local emulator).
+
+The sections below are the general steps; sections 3.1 to 3.4 are what was followed.
 
 ## 1. What runs where
 
@@ -70,12 +86,12 @@ Steps:
   Render's free-tier pages say no card is needed, but some reports disagree; stop if signup asks for a card.
   ([Render free docs](https://render.com/docs/free))
 
-Settings:
+Easiest: Render dashboard → **New → Blueprint** → pick the repo (branch `main`, path `render.yaml`) and paste `DATABASE_URL` when asked. That is what was done. Manual equivalent:
 
 | Field | Value |
 |---|---|
 | Root directory | `backend` |
-| Build command | `npm ci && npm run build` |
+| Build command | `npm ci --include=dev && npm run build` (TypeScript is a dev dependency; `NODE_ENV=production` would skip it) |
 | Start command | `npm start` |
 | Health check path | `/health` |
 

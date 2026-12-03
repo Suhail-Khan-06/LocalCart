@@ -15,7 +15,10 @@ Every result below was observed in this environment. Nothing here was estimated.
 | Flutter tests | `flutter test` | ✅ **63 passed** / 63 |
 | Release APK | `flutter build apk --release --android-project-arg=allowCleartext=true` | ✅ built, 58.9 MB (universal, 3 ABIs) |
 | End-to-end smoke script | `node backend/scripts/smoke-e2e.mjs` | ✅ 30 checks passed (Phase 1 run) |
-| CI workflow | `.github/workflows/ci.yml` | ⚠️ **not run**: the repository has not been pushed |
+| CI workflow | GitHub Actions `CI` on `main` | ✅ passed (runs 47099434877, 47099846826: backend 47 s, mobile ~1 m 40 s) |
+| Production boot | `NODE_ENV=production node dist/server.js` | ✅ after fixing missing migrations in the build (4ebb1eb) |
+| Hosted API | `https://localcart-api-4wp7.onrender.com` | ✅ health, catalogue, photos, real Firebase sign-in, 403/401 checks, full simulated checkout |
+| Hosted APK | `flutter build apk --release --dart-define-from-file=env/prod.json` | ✅ 58.7 MB; signed in and loaded live data on the emulator |
 
 ## 2. Feature status
 
@@ -45,9 +48,9 @@ Legend: **Done + tested**: automated tests and/or a manual run on the emulator �
 | FCM push | Partial | Server sender + `/devices` API; not verified; app has no `firebase_messaging` |
 | Branded launcher icon | Done | Seen on the emulator home screen |
 | Branded launch splash | Not built | Default white splash |
-| Physical-device run | Not done | Steps in DEPLOYMENT.md |
-| Hosting / public URL | Not done | No deployment exists |
-| GitHub repository / CI run | Not done | Awaiting explicit approval to publish |
+| Physical-device run | Not done | Emulator only |
+| Hosting / public URL | Done + tested | Render (free) + Neon (free) + Firebase Spark; see DEPLOYMENT.md |
+| GitHub repository / CI | Done + tested | github.com/Suhail-Khan-06/LocalCart (public); CI green |
 
 ## 3. Bugs found during verification (all fixed and committed)
 
@@ -61,6 +64,7 @@ Legend: **Done + tested**: automated tests and/or a manual run on the emulator �
 | Empty lists could not be pulled to refresh | emulator | 3273fee |
 | Dialog controller disposed during close animation (crash) | emulator | 9170281 |
 | Form errors stayed after the field was fixed | emulator | dae414e |
+| Production build did not include SQL migrations (server crashed on start) | pre-deploy boot check | 4ebb1eb |
 
 ## 4. Security and constraint checks
 
@@ -68,4 +72,5 @@ Legend: **Done + tested**: automated tests and/or a manual run on the emulator �
 - No paid service, billing account or card was used. External calls: OpenStreetMap tiles (with attribution and User-Agent) and Wikimedia Commons (seed photos, licences in ATTRIBUTION.md).
 - Payments are labelled **SIMULATED** in the payment sheet, order detail and merchant view.
 - Commits use the configured identity (`Suhail-Khan-06`), are not backdated, and history was never rewritten.
-- Nothing has been pushed or published.
+- Pushed to a public GitHub repository at the owner's request; history unchanged, nothing force-pushed.
+- Hosted on free plans only; no payment method was added to Render, Neon or Firebase. The new Firebase project is separate from all existing projects.

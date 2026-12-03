@@ -12,8 +12,8 @@ Single source of truth for what is done, what is next, and why decisions were ma
 | 3 — Customer experience | ✅ done |
 | 4 — Merchant experience | ✅ done |
 | 5 — Advanced integrations | 🟡 location/maps done; FCM client + Razorpay checkout not built (see blockers) |
-| 6 — Quality assurance | ✅ done (CI written, not yet run on GitHub) |
-| 7 — Portfolio preparation | ✅ done, except publishing (awaiting approval) |
+| 6 — Quality assurance | ✅ done (CI green on GitHub Actions) |
+| 7 — Portfolio preparation | ✅ done: published on GitHub and deployed on free tiers |
 
 ## Environment (audited 2026-12-03)
 
@@ -55,10 +55,9 @@ Single source of truth for what is done, what is next, and why decisions were ma
 
 ## Blockers / needs user
 
-- **GitHub publishing**: needs your explicit approval (repository name, public/private). Nothing has been pushed; CI runs only after the first push.
-- **FCM push (optional, free)**: needs a new Firebase project (Spark) + `google-services.json`, then `firebase_messaging` in the app. Not started on the app side.
+- **FCM push (optional, free)**: the hosted Firebase project now exists; still needs `firebase_messaging` in the app and a service account on the server (kept outside git). Not started on the app side.
 - **Razorpay test mode (optional, free)**: needs a Razorpay account and test keys, then the checkout SDK in the app. Server side is written and unit-tested only.
-- **Physical phone / hosting**: steps in `docs/DEPLOYMENT.md`; not executed.
+- **Physical phone**: not tested (emulator only).
 - Cosmetic: the Android launch splash is the default white screen (the launcher icon is branded).
 
 ## Log
@@ -71,3 +70,4 @@ Single source of truth for what is done, what is next, and why decisions were ma
 - 2026-12-03 — Phase 5 (partial): GPS address pinning with OpenStreetMap picker and store→home delivery map (ac53ccc). LocationManager instead of the fused provider to avoid the Play services accuracy prompt. FCM client and Razorpay checkout deliberately not built (need accounts).
 - 2026-12-03 — Phase 6: backend lint/typecheck clean, 67/67 tests; `flutter analyze` clean, 63/63 tests; release APK (58.9 MB, universal) built and smoke-tested on the emulator (customer checkout end-to-end, merchant dashboard). Branded adaptive launcher icon (1447c10).
 - 2026-12-03 — Phase 7: README with real screenshots, API reference with captured examples, deployment guide (free tiers checked 2026-12-03), interview guide + resume text, GitHub Actions CI, verification report. Corrected architecture doc claims that were never built (Supabase storage, Google Maps links).
+- 2026-12-03 — Published and deployed (owner-approved): public repo github.com/Suhail-Khan-06/LocalCart, CI green on GitHub Actions. API on Render free (`render.yaml`), PostgreSQL on Neon free (Singapore), new Firebase project `localcart-demo-835b` (Spark). Pre-deploy boot check caught missing SQL migrations in `dist/` (4ebb1eb). Live API and hosted APK verified with real sign-ins and a full simulated checkout. Demo APK published as a GitHub release.

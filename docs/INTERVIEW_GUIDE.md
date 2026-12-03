@@ -20,7 +20,8 @@ How to present LocalCart honestly and answer follow-ups. Every claim here matche
 Shorter, one line: *Full-stack hyperlocal grocery app (Flutter + Node/Express + PostgreSQL) with role-based customer/merchant
 flows, oversell-safe inventory, idempotent checkout and server-verified (simulated) payments; 130 automated tests.*
 
-Do **not** claim: real payments, Razorpay integration, push notifications, Google Maps, deployment or real users.
+Do **not** claim: real payments, Razorpay integration, push notifications, Google Maps or real users. You **can** say it is
+deployed on free tiers (Render + Neon + Firebase) with a downloadable demo APK, and that CI runs on every push.
 
 ## 60-second pitch
 
@@ -101,6 +102,7 @@ Android emulator, which found several UI bugs that are now fixed and committed.
 
 - Payments are simulated; no real gateway was exercised.
 - No push notifications on the device; tracking is polling.
-- Not deployed; tested on an Android emulator, not a physical phone.
+- Hosted on free tiers: the API sleeps when idle (about 1 minute cold start) and uploaded photos don't survive restarts.
+- Tested on an Android emulator, not a physical phone.
 - Distances are straight-line, not road routes.
 - Merchant onboarding is by seed/CLI, not self-service.
