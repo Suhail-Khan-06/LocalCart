@@ -9,8 +9,8 @@ Single source of truth for what is done, what is next, and why decisions were ma
 | 0 — Environment audit & plan | ✅ done |
 | 1 — Foundation & backend | ✅ done |
 | 2 — Flutter foundation | ✅ done |
-| 3 — Customer experience | ⏳ in progress |
-| 4 — Merchant experience | ⬜ |
+| 3 — Customer experience | ✅ done |
+| 4 — Merchant experience | ⏳ in progress |
 | 5 — Advanced integrations | ⬜ |
 | 6 — Quality assurance | ⬜ |
 | 7 — Portfolio preparation | ⬜ |
@@ -43,6 +43,10 @@ Single source of truth for what is done, what is next, and why decisions were ma
 | 2026-12-03 | Flutter 3.50 `package:material_ui` (not `flutter/material.dart`) | Material moved out of the framework in 3.50; the old import is deprecated. |
 | 2026-12-03 | Riverpod 3 + GoRouter, feature-first folders (data / domain / application / presentation) | Testable state without BuildContext; routing redirect is a pure, unit-tested function. |
 | 2026-12-03 | Google sign-in via `FirebaseAuth.signInWithProvider` (no `google_sign_in` package) | Works against the Auth emulator and needs no extra OAuth client setup for local dev. |
+| 2026-12-03 | Optimistic cart/wishlist updates; server totals always replace the local guess | Instant feel without ever trusting client-side prices. |
+| 2026-12-03 | Order tracking by 15 s polling (FCM later) | Works with no Firebase project; push becomes an enhancement, not a dependency. |
+| 2026-12-03 | Model tests parse JSON captured from the real local API | Catches app/backend contract drift. |
+| 2026-12-03 | Product photos from Wikimedia Commons (free licences only), pinned in a manifest with generated attribution | ₹0 budget, legally reusable, reproducible. |
 | 2026-12-03 | Release APK disallows cleartext HTTP unless built with `-P allowCleartext=true` | Debug talks to the laptop over HTTP; release should only use HTTPS. |
 
 ## Blockers / needs user

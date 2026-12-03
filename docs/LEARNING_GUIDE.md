@@ -118,3 +118,25 @@ The client never decides its own role; changing it requires the server-side `npm
 ## 14. Talking to localhost from the Android emulator
 
 The emulator is a separate virtual machine: `localhost` inside it is the emulator itself. `10.0.2.2` is the emulator's alias for the host machine, so the app uses `http://10.0.2.2:8080` (API) and `10.0.2.2:9099` (Auth emulator). Android blocks plain HTTP by default; debug builds allow it via a manifest placeholder, and release builds turn it off.
+
+## 15. Optimistic UI with rollback (cart, wishlist, notifications)
+
+Tapping **+** updates the cart on screen immediately (`Cart.withQuantity`), then sends `PUT /cart/items/:id`. The server reply replaces the local guess, because **the server's totals are the truth** (it re-reads prices from the database). If the request fails, the controller restores the previous state and shows the error. The wishlist heart and "mark as read" work the same way.
+
+> *Interview:* "What is optimistic UI and what are its risks?" — "Show the expected result before the server confirms, so the app feels instant. The risk is showing something false, so keep the previous state, roll back on error, and let the server response overwrite the guess. Never apply it to money you charge: prices and totals always come from the server."
+
+## 16. One idempotency key per checkout attempt
+
+Checkout creates a UUID **once** when the screen opens and sends it as `Idempotency-Key` with `POST /orders`. If the network drops after the server created the order, the retry (automatic or the user tapping again) gets the **same** order back instead of a second order and a second stock reservation. The key is replaced only after a definitive error (e.g. out of stock), when the next tap really is a new attempt.
+
+## 17. Live order tracking by polling
+
+Order detail refetches every 15 s while the order is in progress and stops when it is delivered, cancelled or expired, or when the screen closes (`autoDispose` cancels the timer). Polling is simple and works without Firebase. Push notifications (FCM, Phase 5) will make updates instant; polling stays as the fallback.
+
+A subtle bug found on the emulator: the Orders tab lives in a `StatefulShellRoute` branch, so it stays alive and **its list went stale** after checkout. Fix: invalidate the list provider whenever an order is created or a polled order changes status.
+
+> *Interview:* "Polling vs WebSockets vs push?" — "Polling is cheapest to build and fine for a 15-second cadence on one screen. WebSockets suit high-frequency two-way updates but need connection management. Push (FCM) works when the app is in the background. Production apps often combine push to notify with a fetch to get the truth."
+
+## 18. Testing models against real API responses
+
+`mobile/test/fixtures/*.json` are real responses captured from the local API (seeded demo data). Model tests parse them, so if the backend renames a field, a Flutter test fails instead of the app crashing at runtime. This is a lightweight form of **contract testing**.
