@@ -91,6 +91,7 @@ ThemeData buildAppTheme() {
       style: TextButton.styleFrom(textStyle: buttonText, foregroundColor: AppColors.brand, shape: buttonShape),
     ),
     inputDecorationTheme: InputDecorationTheme(
+      errorMaxLines: 2,
       filled: true,
       fillColor: AppColors.surface,
       contentPadding: const EdgeInsets.symmetric(horizontal: Space.md, vertical: 14),
@@ -103,11 +104,19 @@ ThemeData buildAppTheme() {
       errorBorder: OutlineInputBorder(borderRadius: Radii.button, borderSide: const BorderSide(color: AppColors.danger)),
       focusedErrorBorder: OutlineInputBorder(borderRadius: Radii.button, borderSide: const BorderSide(color: AppColors.danger, width: 1.6)),
     ),
+    switchTheme: SwitchThemeData(
+      thumbColor: WidgetStateProperty.resolveWith((s) => s.contains(WidgetState.selected) ? Colors.white : AppColors.inkTertiary),
+      trackColor: WidgetStateProperty.resolveWith((s) => s.contains(WidgetState.selected) ? AppColors.brand : AppColors.surfaceMuted),
+      trackOutlineColor: WidgetStateProperty.resolveWith((s) => s.contains(WidgetState.selected) ? AppColors.brand : AppColors.line),
+    ),
     chipTheme: ChipThemeData(
       backgroundColor: AppColors.surface,
       selectedColor: AppColors.ink,
       side: const BorderSide(color: AppColors.line),
-      labelStyle: AppText.label,
+      // Selected chips sit on dark ink, so their label must switch to white.
+      labelStyle: WidgetStateTextStyle.resolveWith(
+        (states) => states.contains(WidgetState.selected) ? AppText.label.copyWith(color: Colors.white) : AppText.label,
+      ),
       secondaryLabelStyle: AppText.label.copyWith(color: Colors.white),
       padding: const EdgeInsets.symmetric(horizontal: Space.xs, vertical: Space.xxs),
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(Radii.pill)),
