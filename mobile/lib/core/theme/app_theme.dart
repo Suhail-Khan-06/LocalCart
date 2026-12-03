@@ -113,9 +113,13 @@ ThemeData buildAppTheme() {
       backgroundColor: AppColors.surface,
       selectedColor: AppColors.ink,
       side: const BorderSide(color: AppColors.line),
-      // Selected chips sit on dark ink, so their label must switch to white.
-      labelStyle: WidgetStateTextStyle.resolveWith(
-        (states) => states.contains(WidgetState.selected) ? AppText.label.copyWith(color: Colors.white) : AppText.label,
+      // Selected chips sit on dark ink, so their label must switch to white. RawChip resolves
+      // widget states on the label *colour* only, so this must be a WidgetStateColor (a
+      // WidgetStateTextStyle leaves the colour null and the label renders invisibly).
+      labelStyle: AppText.label.copyWith(
+        color: WidgetStateColor.resolveWith(
+          (states) => states.contains(WidgetState.selected) ? Colors.white : AppColors.ink,
+        ),
       ),
       secondaryLabelStyle: AppText.label.copyWith(color: Colors.white),
       padding: const EdgeInsets.symmetric(horizontal: Space.xs, vertical: Space.xxs),
