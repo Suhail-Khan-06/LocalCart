@@ -9,7 +9,6 @@ flowchart LR
     State --> Repo[Repositories]
     Repo --> Dio[Dio API client<br/>auth + retry interceptors]
     State --> FA[Firebase Auth SDK]
-    State --> FCMc[FCM SDK]
     State --> GPS[Geolocator]
   end
 
@@ -21,7 +20,7 @@ flowchart LR
     MW --> SVC[Domain services<br/>catalog · cart · orders · payments · merchant]
     SVC --> PAY[PaymentProvider<br/>simulated / Razorpay test]
     SVC --> PUSH[PushProvider<br/>FCM / log-only]
-    SVC --> STORE[ImageStorage<br/>local disk / Supabase]
+    SVC --> STORE[ImageStorage<br/>local disk]
     SWEEP[Reservation sweeper] --> SVC
   end
 
@@ -47,8 +46,8 @@ flowchart LR
 | Cart scope | Single store per cart (like quick-commerce apps) | Each order belongs to exactly one merchant → simple isolation and fulfilment. |
 | Payments | `PaymentProvider` interface: `simulated` (default, clearly labelled) and `razorpay` (test mode, needs free test keys) | Same verification + idempotency code path for both. Simulated gateway signs results with HMAC exactly like Razorpay, so the server never trusts the client's "success". |
 | Push | `PushProvider`: `fcm` when a service account is configured, otherwise `log` | In-app notification history always works locally; FCM needs a real (free) Firebase project. |
-| Images | `ImageStorage`: local disk (`/uploads`) by default | Zero-cost and offline; Supabase Storage optional for hosting. |
-| Maps | `geolocator` for GPS, `flutter_map` + OpenStreetMap tiles, Google Maps **URLs** for navigation | No paid Maps SDK/API key. |
+| Images | `ImageStorage` interface, implemented for local disk (`/uploads`) | Zero-cost and offline. A cloud implementation (e.g. object storage) would slot in behind the same interface; not built. |
+| Maps | `geolocator` for GPS, `flutter_map` + OpenStreetMap tiles (configurable tile URL), straight-line distance | No Maps SDK and no API key. Not route-aware: the line and km are straight-line. |
 
 ## 3. Critical flows
 
@@ -179,8 +178,7 @@ localcart/
       jobs/             reservation sweeper
     tests/              vitest + supertest against a real PostgreSQL
   mobile/               Flutter app (feature-first: lib/features/<feature>/{data,application,presentation})
-  docs/                 architecture, API, progress, learning guide, interview guide
-  scripts/              Windows-friendly dev scripts (PowerShell)
+  docs/                 architecture, API, progress, learning guide, interview guide, deployment
   .github/workflows/    CI
 ```
 
@@ -188,9 +186,9 @@ localcart/
 
 | | Local dev (default) | Hosted (optional) |
 |---|---|---|
-| Database | embedded PostgreSQL on port 5433 | Supabase free Postgres |
+| Database | embedded PostgreSQL on port 5433 | any managed PostgreSQL 14+ via `DATABASE_URL` |
 | Auth | Firebase Auth Emulator, project `demo-localcart` | Real Firebase project (Spark, free) |
-| Payments | simulated provider | Razorpay test mode (free test keys) |
-| Push | log-only + in-app history | FCM via service account |
-| Images | `backend/uploads` | Supabase Storage |
-| API host | `localhost:8080` (Android emulator: `10.0.2.2:8080`) | Render free web service |
+| Payments | simulated provider | Razorpay test mode: server-side provider written (order creation + signature check, unit-tested), **not** run against Razorpay and no checkout SDK in the app yet |
+| Push | log-only + in-app history | FCM: server-side sender + device-token API written, **not** verified; the app does not register FCM tokens yet |
+| Images | `backend/uploads` | `backend/uploads` on a persistent disk (ephemeral on free hosts; see DEPLOYMENT.md) |
+| API host | `localhost:8080` (Android emulator: `10.0.2.2:8080`) | any Node 22 host; see DEPLOYMENT.md |
