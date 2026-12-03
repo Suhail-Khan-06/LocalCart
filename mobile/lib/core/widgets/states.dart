@@ -130,3 +130,21 @@ void showAppSnack(BuildContext context, String message, {bool error = false}) {
       ),
     );
 }
+
+/// Makes an empty state pull-to-refreshable: [RefreshIndicator] needs a scrollable child,
+/// and a plain [EmptyState] is not one. Fills the viewport so the content stays centred.
+class ScrollableEmpty extends StatelessWidget {
+  const ScrollableEmpty({super.key, required this.child});
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+        builder: (context, box) => SingleChildScrollView(
+          physics: const AlwaysScrollableScrollPhysics(),
+          child: ConstrainedBox(
+            constraints: BoxConstraints(minHeight: box.maxHeight),
+            child: Center(child: child),
+          ),
+        ),
+      );
+}

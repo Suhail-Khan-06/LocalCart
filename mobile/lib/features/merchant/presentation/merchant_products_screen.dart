@@ -93,37 +93,40 @@ class _MerchantProductsScreenState extends ConsumerState<MerchantProductsScreen>
               loading: () => const Center(child: CircularProgressIndicator()),
               error: (e, _) => ErrorView(error: e, onRetry: () => ref.invalidate(merchantProductsProvider(_query))),
               data: (page) {
-                if (page.items.isEmpty) {
-                  return EmptyState(
-                    icon: Icons.inventory_2_outlined,
-                    title: _query.search.isEmpty && _query.filter == StockFilter.all
-                        ? 'No products yet'
-                        : 'No matching products',
-                    message: _query.filter == StockFilter.all
-                        ? 'Add your first product to start selling.'
-                        : 'Try another filter.',
-                  );
-                }
                 return RefreshIndicator(
                   onRefresh: () async {
                     try {
                       final _ = await ref.refresh(merchantProductsProvider(_query).future);
                     } catch (_) {}
                   },
-                  child: NotificationListener<ScrollNotification>(
-                    onNotification: (n) {
-                      if (n.metrics.extentAfter < 400) ref.read(merchantProductsProvider(_query).notifier).loadMore();
-                      return false;
-                    },
-                    child: ListView.separated(
-                      padding: const EdgeInsets.fromLTRB(Space.md, Space.xs, Space.md, 96),
-                      itemCount: page.items.length + 1,
-                      separatorBuilder: (_, _) => const SizedBox(height: Space.xs),
-                      itemBuilder: (_, i) => i == 0
-                          ? Text('${page.total} product${page.total == 1 ? '' : 's'}', style: AppText.small)
-                          : _ProductTile(product: page.items[i - 1], query: _query),
-                    ),
-                  ),
+                  child: page.items.isEmpty
+                      ? ScrollableEmpty(
+                          child: EmptyState(
+                            icon: Icons.inventory_2_outlined,
+                            title: _query.search.isEmpty && _query.filter == StockFilter.all
+                                ? 'No products yet'
+                                : 'No matching products',
+                            message: _query.filter == StockFilter.all
+                                ? 'Add your first product to start selling.'
+                                : 'Try another filter.',
+                          ),
+                        )
+                      : NotificationListener<ScrollNotification>(
+                          onNotification: (n) {
+                            if (n.metrics.extentAfter < 400) {
+                              ref.read(merchantProductsProvider(_query).notifier).loadMore();
+                            }
+                            return false;
+                          },
+                          child: ListView.separated(
+                            padding: const EdgeInsets.fromLTRB(Space.md, Space.xs, Space.md, 96),
+                            itemCount: page.items.length + 1,
+                            separatorBuilder: (_, _) => const SizedBox(height: Space.xs),
+                            itemBuilder: (_, i) => i == 0
+                                ? Text('${page.total} product${page.total == 1 ? '' : 's'}', style: AppText.small)
+                                : _ProductTile(product: page.items[i - 1], query: _query),
+                          ),
+                        ),
                 );
               },
             ),

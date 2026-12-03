@@ -35,17 +35,19 @@ class _OrderList extends ConsumerWidget {
     return async.when(
       loading: () => const Center(child: CircularProgressIndicator()),
       error: (e, _) => ErrorView(error: e, onRetry: () => ref.invalidate(customerOrdersProvider(filter))),
-      data: (page) => page.items.isEmpty
-          ? EmptyState(
-              icon: Icons.receipt_long_outlined,
-              title: filter == 'active' ? 'No active orders' : 'No past orders yet',
-              message: filter == 'active' ? 'Orders in progress appear here.' : 'Delivered and cancelled orders appear here.',
-              actionLabel: 'Start shopping',
-              action: () => context.go('/home'),
-            )
-          : RefreshIndicator(
-              onRefresh: () => ref.refresh(customerOrdersProvider(filter).future),
-              child: NotificationListener<ScrollNotification>(
+      data: (page) => RefreshIndicator(
+        onRefresh: () => ref.refresh(customerOrdersProvider(filter).future),
+        child: page.items.isEmpty
+            ? ScrollableEmpty(
+                child: EmptyState(
+                  icon: Icons.receipt_long_outlined,
+                  title: filter == 'active' ? 'No active orders' : 'No past orders yet',
+                  message: filter == 'active' ? 'Orders in progress appear here.' : 'Delivered and cancelled orders appear here.',
+                  actionLabel: 'Start shopping',
+                  action: () => context.go('/home'),
+                ),
+              )
+            : NotificationListener<ScrollNotification>(
                 onNotification: (n) {
                   if (n.metrics.extentAfter < 400) ref.read(customerOrdersProvider(filter).notifier).loadMore();
                   return false;
