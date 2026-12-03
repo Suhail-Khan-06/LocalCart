@@ -51,9 +51,7 @@ class OrderDetailNotifier extends AsyncNotifier<OrderDetail> {
     if (order.status.isTerminal) return;
     _timer = Timer(const Duration(seconds: 15), () async {
       try {
-        final fresh = await ref.read(orderRepositoryProvider).get(orderId);
-        state = AsyncData(fresh);
-        _schedule(fresh);
+        replace(await ref.read(orderRepositoryProvider).get(orderId));
       } catch (_) {
         // Keep showing the last good data; try again on the next tick.
         if (state.value != null) _schedule(state.value!);
@@ -62,7 +60,12 @@ class OrderDetailNotifier extends AsyncNotifier<OrderDetail> {
   }
 
   void replace(OrderDetail order) {
+    final previous = state.value;
     state = AsyncData(order);
+    // The Orders tab stays mounted in the shell, so tell its lists when a status moves.
+    if (previous != null && (previous.status != order.status || previous.payment?.status != order.payment?.status)) {
+      ref.invalidate(customerOrdersProvider);
+    }
     _schedule(order);
   }
 

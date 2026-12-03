@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -11,6 +13,7 @@ import '../../../core/widgets/states.dart';
 import '../../addresses/application/address_providers.dart';
 import '../../addresses/presentation/address_picker.dart';
 import '../../catalog/application/catalog_providers.dart';
+import '../../orders/application/order_providers.dart';
 import '../../orders/data/order_repository.dart';
 import '../../orders/presentation/payment_flow.dart';
 import '../application/cart_controller.dart';
@@ -36,6 +39,14 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
     super.dispose();
   }
 
+  /// Replaces cart/checkout with Orders tab → order detail, so Back leads to order history.
+  void _showOrder(String orderId, {bool justPaid = false}) {
+    ref.invalidate(customerOrdersProvider);
+    final router = GoRouter.of(context);
+    router.go('/orders');
+    unawaited(router.push('/orders/$orderId', extra: justPaid));
+  }
+
   Future<void> _placeOrder() async {
     final address = ref.read(defaultAddressProvider);
     if (address == null) {
@@ -53,13 +64,13 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
       final orderId = result.order.id;
       if (result.payment == null) {
         // Payment session could not be opened (e.g. gateway timeout); stock is still held.
-        context.pushReplacement('/orders/$orderId');
+        // Snack first: the messenger is app-level, so it survives the route change.
         showAppSnack(context, 'Order created. Complete payment from the order page.');
+        _showOrder(orderId);
         return;
       }
       final payment = await runPayment(context, ref, result.payment!);
       if (!mounted) return;
-      context.pushReplacement('/orders/$orderId', extra: payment.outcome == PaymentOutcome.paid);
       switch (payment.outcome) {
         case PaymentOutcome.paid:
           break;
@@ -68,6 +79,7 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
         case PaymentOutcome.dismissed:
           showAppSnack(context, 'Payment not completed. Your items are held for 15 minutes.');
       }
+      _showOrder(orderId, justPaid: payment.outcome == PaymentOutcome.paid);
     } on ApiException catch (e) {
       if (!mounted) return;
       // Validation/stock errors are final for this attempt: refresh the cart so the
