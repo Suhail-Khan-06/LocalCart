@@ -83,25 +83,29 @@ export function catalogRouter({ db }: AppDeps): Router {
     if (q.max_price !== undefined) where.push(`p.price_paise <= ${add(q.max_price)}`);
     if (q.in_stock === 'true') where.push('p.stock_quantity > 0');
     if (q.featured === 'true') where.push('p.is_featured');
-    let searchParam: string | undefined;
     if (q.q) {
-      searchParam = add(q.q);
       const like = add(`%${escapeLike(q.q)}%`);
       where.push(`(p.name ILIKE ${like} OR c.name ILIKE ${like} OR p.description ILIKE ${like})`);
     }
+    const whereSql = where.join(' AND ');
+    const countParams = [...params]; // snapshot before list-only params (ranking, limit, offset)
 
-    const orderBy = {
-      relevance: searchParam ? `similarity(p.name, ${searchParam}::text) DESC, p.name` : 'p.is_featured DESC, p.name',
+    const STATIC_ORDER: Record<Exclude<typeof q.sort, 'relevance'>, string> = {
       popular: `p.is_featured DESC, (SELECT coalesce(sum(oi.quantity), 0) FROM order_items oi WHERE oi.product_id = p.id) DESC, p.name`,
       price_asc: 'p.price_paise ASC, p.name',
       price_desc: 'p.price_paise DESC, p.name',
       newest: 'p.created_at DESC',
       name: 'p.name ASC',
       discount: '(p.mrp_paise - p.price_paise)::float / p.mrp_paise DESC, p.name',
-    }[q.sort];
+    };
+    // Only bind the ranking parameter when it is actually used in the SQL.
+    const orderBy =
+      q.sort === 'relevance'
+        ? q.q
+          ? `similarity(p.name, ${add(q.q)}::text) DESC, p.name`
+          : 'p.is_featured DESC, p.name'
+        : STATIC_ORDER[q.sort];
 
-    const whereSql = where.join(' AND ');
-    const countParams = [...params];
     const limit = add(q.limit);
     const offset = add(offsetOf(q));
     const [list, count] = await Promise.all([
