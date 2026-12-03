@@ -20,7 +20,7 @@ Every example below was captured from the local API with the seeded demo data (l
 | HTTP | Codes |
 |---|---|
 | 400 | `VALIDATION_ERROR` (with `details.fields[]`), `BAD_REQUEST`, `INVALID_PAYMENT_SIGNATURE`, `CART_EMPTY` |
-| 401 | `UNAUTHENTICATED` |
+| 401 | `UNAUTHENTICATED` (no token), `INVALID_TOKEN` (bad or expired token) |
 | 403 | `FORBIDDEN` (wrong role, or another user's / store's resource) |
 | 404 | `NOT_FOUND` |
 | 409 | `INSUFFICIENT_STOCK`, `CART_STORE_CONFLICT`, `EXCEEDS_MAX_PER_ORDER`, `PRODUCT_UNAVAILABLE`, `STORE_CLOSED`, `OUT_OF_DELIVERY_AREA`, `INVALID_STATUS_TRANSITION`, `ORDER_STATE_CHANGED`, `ORDER_NOT_PAYABLE`, `PAYMENT_ALREADY_PROCESSED`, `ADDRESS_LIMIT`, `IMAGE_LIMIT` |
