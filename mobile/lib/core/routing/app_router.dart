@@ -3,10 +3,22 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../features/account/presentation/account_screen.dart';
+import '../../features/addresses/domain/address.dart';
+import '../../features/addresses/presentation/address_form_screen.dart';
+import '../../features/addresses/presentation/addresses_screen.dart';
 import '../../features/auth/application/session.dart';
 import '../../features/auth/presentation/register_screen.dart';
 import '../../features/auth/presentation/session_screens.dart';
 import '../../features/auth/presentation/sign_in_screen.dart';
+import '../../features/cart/presentation/cart_screen.dart';
+import '../../features/cart/presentation/checkout_screen.dart';
+import '../../features/catalog/presentation/home_screen.dart';
+import '../../features/catalog/presentation/product_detail_screen.dart';
+import '../../features/catalog/presentation/search_screen.dart';
+import '../../features/notifications/presentation/notifications_screen.dart';
+import '../../features/orders/presentation/order_detail_screen.dart';
+import '../../features/orders/presentation/orders_screen.dart';
+import '../../features/wishlist/wishlist_screen.dart';
 import 'placeholder_screen.dart';
 import 'redirect.dart';
 import 'shells.dart';
@@ -34,12 +46,27 @@ final routerProvider = Provider<GoRouter>((ref) {
       StatefulShellRoute.indexedStack(
         builder: (_, _, shell) => CustomerShell(shell: shell),
         branches: [
-          StatefulShellBranch(routes: [GoRoute(path: '/home', builder: (_, _) => const PlaceholderScreen(title: 'Shop'))]),
-          StatefulShellBranch(routes: [GoRoute(path: '/search', builder: (_, _) => const PlaceholderScreen(title: 'Search'))]),
-          StatefulShellBranch(routes: [GoRoute(path: '/orders', builder: (_, _) => const PlaceholderScreen(title: 'Orders'))]),
+          StatefulShellBranch(routes: [GoRoute(path: '/home', builder: (_, _) => const HomeScreen())]),
+          StatefulShellBranch(routes: [GoRoute(path: '/search', builder: (_, _) => const SearchScreen())]),
+          StatefulShellBranch(routes: [GoRoute(path: '/orders', builder: (_, _) => const OrdersScreen())]),
           StatefulShellBranch(routes: [GoRoute(path: '/account', builder: (_, _) => const AccountScreen())]),
         ],
       ),
+
+      // Full-screen customer pages (pushed above the bottom navigation).
+      GoRoute(path: '/product/:id', builder: (_, s) => ProductDetailScreen(productId: s.pathParameters['id']!)),
+      GoRoute(path: '/cart', builder: (_, _) => const CartScreen()),
+      GoRoute(path: '/checkout', builder: (_, _) => const CheckoutScreen()),
+      GoRoute(
+        path: '/orders/:id',
+        builder: (_, s) => OrderDetailScreen(orderId: s.pathParameters['id']!, justPaid: s.extra == true),
+      ),
+      GoRoute(path: '/addresses', builder: (_, _) => const AddressesScreen()),
+      GoRoute(path: '/addresses/new', builder: (_, _) => const AddressFormScreen()),
+      GoRoute(path: '/addresses/:id/edit', builder: (_, s) => AddressFormScreen(initial: s.extra as Address?)),
+      GoRoute(path: '/wishlist', builder: (_, _) => const WishlistScreen()),
+      GoRoute(path: '/notifications', builder: (_, _) => const NotificationsScreen()),
+      GoRoute(path: '/merchant/notifications', builder: (_, _) => const NotificationsScreen()),
 
       // ---- Merchant console ----
       StatefulShellRoute.indexedStack(
