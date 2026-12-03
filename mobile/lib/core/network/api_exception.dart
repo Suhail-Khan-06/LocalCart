@@ -14,6 +14,16 @@ class ApiException implements Exception {
   bool get isUnauthorized => statusCode == 401;
   bool get isNotFound => statusCode == 404;
 
+  /// Per-field validation messages from a 400 VALIDATION_ERROR (`details.fields[{path, message}]`).
+  Map<String, String> get fieldErrors {
+    final d = details;
+    if (d is! Map || d['fields'] is! List) return const {};
+    return {
+      for (final f in (d['fields'] as List).whereType<Map<dynamic, dynamic>>())
+        if (f['path'] is String && f['message'] is String) f['path'] as String: f['message'] as String,
+    };
+  }
+
   factory ApiException.fromDio(DioException e) {
     switch (e.type) {
       case DioExceptionType.connectionTimeout:
