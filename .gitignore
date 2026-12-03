@@ -1,0 +1,56 @@
+# ---- Secrets & environment ----
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.keystore
+*.jks
+key.properties
+**/service-account*.json
+**/*-firebase-adminsdk-*.json
+google-services.json
+GoogleService-Info.plist
+
+# ---- Node ----
+node_modules/
+backend/dist/
+backend/coverage/
+backend/.pgdata/
+backend/.pgdata-test/
+backend/uploads/*
+!backend/uploads/.gitkeep
+npm-debug.log*
+
+# ---- Firebase emulator ----
+firebase-debug.log
+firebase-debug.*.log
+ui-debug.log
+.firebase/
+emulator-data/
+
+# ---- Flutter / Dart ----
+mobile/.dart_tool/
+mobile/build/
+mobile/.flutter-plugins
+mobile/.flutter-plugins-dependencies
+mobile/coverage/
+mobile/android/.gradle/
+mobile/android/local.properties
+mobile/android/app/release/
+mobile/ios/Pods/
+mobile/ios/.symlinks/
+*.iml
+
+# ---- OS / editors ----
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json
+
+# ---- Release artifacts (attached to GitHub Releases, not committed) ----
+release/
+*.apk
+*.aab
