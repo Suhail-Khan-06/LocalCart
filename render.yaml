@@ -1,0 +1,33 @@
+# Render Blueprint for the LocalCart API (free instance type).
+# Render dashboard → New → Blueprint → pick this repository → fill in the values marked `sync: false`.
+services:
+  - type: web
+    name: localcart-api
+    runtime: node
+    plan: free
+    region: singapore
+    rootDir: backend
+    # devDependencies (TypeScript) are needed to compile, even though NODE_ENV=production.
+    buildCommand: npm ci --include=dev && npm run build
+    startCommand: npm start
+    healthCheckPath: /health
+    autoDeploy: true
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: NODE_ENV
+        value: production
+      - key: DATABASE_URL
+        sync: false # Neon pooled connection string
+      - key: DATABASE_SSL
+        value: "true"
+      - key: FIREBASE_PROJECT_ID
+        value: localcart-demo-835b
+      - key: CORS_ORIGINS
+        value: "*"
+      - key: PAYMENT_PROVIDER
+        value: simulated
+      - key: SIMULATED_GATEWAY_SECRET
+        generateValue: true
+      - key: PUSH_PROVIDER
+        value: log
