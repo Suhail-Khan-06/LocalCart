@@ -81,7 +81,7 @@ class _ProductViewState extends ConsumerState<_ProductView> {
                     return Container(
                       color: AppColors.surface,
                       padding: const EdgeInsets.all(Space.md),
-                      child: i == 0 ? Hero(tag: 'product-${p.id}', child: img) : img,
+                      child: img,
                     );
                   },
                 ),

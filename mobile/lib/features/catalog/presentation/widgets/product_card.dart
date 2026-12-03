@@ -29,7 +29,7 @@ class ProductCard extends StatelessWidget {
               child: Stack(
                 fit: StackFit.expand,
                 children: [
-                  Opacity(opacity: product.inStock ? 1 : 0.45, child: Hero(tag: 'product-${product.id}', child: AppImage(url: product.imageUrl))),
+                  Opacity(opacity: product.inStock ? 1 : 0.45, child: AppImage(url: product.imageUrl)),
                   if (product.discountPercent > 0) Positioned(left: Space.xs, top: Space.xs, child: DiscountBadge(percent: product.discountPercent)),
                 ],
               ),
