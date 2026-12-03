@@ -1,0 +1,13 @@
+{
+  "data": {
+    "merchant": null,
+    "items": [],
+    "item_count": 0,
+    "subtotal_paise": 0,
+    "delivery_fee_paise": 0,
+    "total_paise": 0,
+    "free_delivery_threshold_paise": 19900,
+    "free_delivery_remaining_paise": 0,
+    "has_issues": false
+  }
+}

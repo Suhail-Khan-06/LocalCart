@@ -1,0 +1,89 @@
+{
+  "data": {
+    "id": "ac9d661b-03af-4a2e-ba49-721279dea6b2",
+    "order_number": "LC261203-HNY8M",
+    "status": "accepted",
+    "item_count": 1,
+    "subtotal_paise": 4500,
+    "delivery_fee_paise": 2500,
+    "total_paise": 7000,
+    "delivery_address": {
+      "city": "Bengaluru",
+      "label": "Home",
+      "line1": "Flat 304, Lake View Apartments, 6th Cross",
+      "line2": "4th Block, Koramangala",
+      "phone": "9876500001",
+      "pincode": "560034",
+      "landmark": "Near Forum Mall",
+      "latitude": 12.9339,
+      "longitude": 77.6301,
+      "recipient_name": "Priya Sharma"
+    },
+    "customer_note": null,
+    "payment_expires_at": null,
+    "placed_at": "2026-12-03T06:43:20.943Z",
+    "delivered_at": null,
+    "cancelled_at": null,
+    "cancel_reason": null,
+    "created_at": "2026-12-03T06:43:03.490Z",
+    "updated_at": "2026-12-03T06:44:43.160Z",
+    "merchant": {
+      "id": "495fdb9a-1051-46f9-b5fd-e37d391ba81d",
+      "name": "FreshMart Koramangala",
+      "phone": "9876500101",
+      "address_line": "80 Feet Road, 5th Block, Koramangala",
+      "latitude": 12.9352,
+      "longitude": 77.6245
+    },
+    "items": [
+      {
+        "id": "5143fb9c-10c6-4b6f-a18b-4ed8e53572d1",
+        "product_id": "08545118-20bd-4f02-ab1f-6ce5dc5d1c0b",
+        "product_name": "Thick Curd",
+        "unit_label": "400 g",
+        "image_url": null,
+        "unit_price_paise": 4500,
+        "quantity": 1,
+        "line_total_paise": 4500
+      }
+    ],
+    "status_history": [
+      {
+        "from_status": null,
+        "to_status": "pending_payment",
+        "note": "Order created, awaiting payment",
+        "created_at": "2026-12-03T12:13:03.490579+05:30",
+        "actor": "customer"
+      },
+      {
+        "from_status": "pending_payment",
+        "to_status": "placed",
+        "note": "Payment confirmed",
+        "created_at": "2026-12-03T12:13:20.943487+05:30",
+        "actor": "system"
+      },
+      {
+        "from_status": "placed",
+        "to_status": "accepted",
+        "note": null,
+        "created_at": "2026-12-03T12:14:43.160051+05:30",
+        "actor": "merchant"
+      }
+    ],
+    "payment": {
+      "id": "5a45810e-a72d-4b68-a048-af3f4200923d",
+      "provider": "simulated",
+      "provider_order_id": "sim_order_nLtycQ1v1Q7l",
+      "provider_payment_id": "sim_pay_v6D_sikWGxxX",
+      "amount_paise": 7000,
+      "currency": "INR",
+      "status": "captured",
+      "failure_reason": null,
+      "captured_at": "2026-12-03T12:13:20.943487+05:30",
+      "created_at": "2026-12-03T12:13:03.509415+05:30"
+    },
+    "allowed_transitions": [],
+    "can_cancel": false,
+    "awaiting_payment": false
+  }
+}

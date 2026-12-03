@@ -1,0 +1,58 @@
+{
+  "data": [
+    {
+      "id": "926ff383-1007-45a0-aca8-c27bb9e4f92f",
+      "order_number": "LC261203-6NTC5",
+      "status": "pending_payment",
+      "item_count": 1,
+      "total_paise": 5400,
+      "payment_expires_at": "2026-12-03T07:01:03.928Z",
+      "placed_at": null,
+      "created_at": "2026-12-03T06:46:03.928Z",
+      "updated_at": "2026-12-03T06:46:03.928Z",
+      "merchant": {
+        "id": "495fdb9a-1051-46f9-b5fd-e37d391ba81d",
+        "name": "FreshMart Koramangala"
+      },
+      "preview_images": [],
+      "awaiting_payment": true
+    },
+    {
+      "id": "ac9d661b-03af-4a2e-ba49-721279dea6b2",
+      "order_number": "LC261203-HNY8M",
+      "status": "accepted",
+      "item_count": 1,
+      "total_paise": 7000,
+      "payment_expires_at": null,
+      "placed_at": "2026-12-03T06:43:20.943Z",
+      "created_at": "2026-12-03T06:43:03.490Z",
+      "updated_at": "2026-12-03T06:44:43.160Z",
+      "merchant": {
+        "id": "495fdb9a-1051-46f9-b5fd-e37d391ba81d",
+        "name": "FreshMart Koramangala"
+      },
+      "preview_images": [],
+      "awaiting_payment": false
+    },
+    {
+      "id": "3261890a-8733-4e7a-b25a-834593d709c2",
+      "order_number": "LC261203-KQKLK",
+      "status": "accepted",
+      "item_count": 3,
+      "total_paise": 19200,
+      "payment_expires_at": null,
+      "placed_at": "2026-12-03T06:35:33.808Z",
+      "created_at": "2026-12-03T06:34:49.389Z",
+      "updated_at": "2026-12-03T06:35:53.476Z",
+      "merchant": {
+        "id": "495fdb9a-1051-46f9-b5fd-e37d391ba81d",
+        "name": "FreshMart Koramangala"
+      },
+      "preview_images": [],
+      "awaiting_payment": false
+    }
+  ],
+  "page": 1,
+  "limit": 20,
+  "total": 3
+}
