@@ -1,0 +1,51 @@
+{
+  "data": [
+    {
+      "id": "cc69f835-5c4a-4e69-b5d9-281fd4f6d874",
+      "order_number": "LC261203-S0001",
+      "status": "placed",
+      "item_count": 7,
+      "total_paise": 61700,
+      "payment_expires_at": null,
+      "placed_at": "2026-12-03T06:49:54.812Z",
+      "created_at": "2026-12-03T06:49:54.812Z",
+      "updated_at": "2026-12-03T07:09:54.588Z",
+      "merchant": {
+        "id": "f16598ec-5f7a-4827-8dd6-eaf937b753a5",
+        "name": "FreshMart Koramangala"
+      },
+      "customer_name": "Arjun Rao",
+      "preview_images": [
+        "/static/products/paneer.jpg",
+        "/static/products/bananas.jpg",
+        "/static/products/soap.jpg"
+      ],
+      "awaiting_payment": false
+    },
+    {
+      "id": "80a930a6-a284-4846-b44e-071733a07d7b",
+      "order_number": "LC261203-S0002",
+      "status": "accepted",
+      "item_count": 6,
+      "total_paise": 43400,
+      "payment_expires_at": null,
+      "placed_at": "2026-12-03T06:29:54.841Z",
+      "created_at": "2026-12-03T06:29:54.841Z",
+      "updated_at": "2026-12-03T07:09:54.588Z",
+      "merchant": {
+        "id": "f16598ec-5f7a-4827-8dd6-eaf937b753a5",
+        "name": "FreshMart Koramangala"
+      },
+      "customer_name": "Arjun Rao",
+      "preview_images": [
+        "/static/products/dishwash.jpg",
+        "/static/products/apples.jpg",
+        "/static/products/coriander.jpg"
+      ],
+      "awaiting_payment": false
+    }
+  ],
+  "page": 1,
+  "limit": 3,
+  "total": 2
+}

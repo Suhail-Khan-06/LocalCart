@@ -1,0 +1,19 @@
+{
+  "data": {
+    "id": "f16598ec-5f7a-4827-8dd6-eaf937b753a5",
+    "name": "FreshMart Koramangala",
+    "slug": "freshmart-koramangala",
+    "description": "Neighbourhood grocery with farm-fresh produce, dairy and daily essentials.",
+    "phone": "9876500101",
+    "address_line": "80 Feet Road, 5th Block, Koramangala",
+    "city": "Bengaluru",
+    "pincode": "560095",
+    "latitude": 12.9352,
+    "longitude": 77.6245,
+    "delivery_radius_km": 6,
+    "avg_prep_minutes": 15,
+    "cover_image_url": null,
+    "is_open": true,
+    "product_count": 17
+  }
+}

@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/config/app_config.dart';
 import '../../../core/theme/tokens.dart';
 import '../../auth/application/session.dart';
+import '../../merchant/presentation/store_settings_card.dart';
 
 /// Profile + settings for both roles.
 class AccountScreen extends ConsumerWidget {
@@ -95,6 +96,7 @@ class AccountScreen extends ConsumerWidget {
                 ],
               ),
             ),
+          if (user.isMerchant) ...[const StoreSettingsCard(), const SizedBox(height: Space.md)],
           if (!user.isMerchant) const SizedBox(height: Space.md),
           Card(
             child: ListTile(
