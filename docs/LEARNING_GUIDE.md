@@ -80,3 +80,41 @@ Allowed transitions and *who* may perform them live in one table (`src/modules/o
 | Unit | vitest | pure functions (state machine, signatures, pricing) |
 | Integration | vitest + supertest | Express app + real PostgreSQL; Firebase verification replaced by `TestTokenVerifier` |
 | End-to-end smoke | `scripts/smoke-e2e.mjs` | everything: HTTP server, PostgreSQL, Firebase Auth Emulator tokens |
+
+---
+
+# Phase 2 — Flutter foundation
+
+## 11. Feature-first architecture in Flutter
+
+Each feature (`lib/features/auth`, `cart`, `orders`, …) has four layers:
+
+| Layer | Contains | Depends on |
+|---|---|---|
+| `domain` | plain Dart models (`Product`, `Cart`, `OrderDetail`) with `fromJson` | nothing |
+| `data` | repositories that call the API and return domain models | `ApiClient` |
+| `application` | Riverpod notifiers/providers holding state | repositories |
+| `presentation` | widgets/screens | providers |
+
+Widgets never call Dio directly, so a screen can be tested by overriding one provider.
+
+> *Interview:* "Why Riverpod over setState/Provider?" — "State lives outside the widget tree, is compile-time safe, can be overridden in tests, and async loading/error/data is modelled by `AsyncValue` instead of hand-rolled flags."
+
+## 12. Authentication flow in the app
+
+1. Firebase signs the user in (email/password or Google) and gives an **ID token** (a signed JWT, ~1 h lifetime).
+2. The app calls `POST /auth/session` with it; the backend verifies it and returns the user **with their role from PostgreSQL**.
+3. GoRouter's redirect (`core/routing/redirect.dart`, a pure function) sends customers to `/home` and merchants to `/merchant`. Because it is pure, it is unit-tested without widgets.
+
+The client never decides its own role; changing it requires the server-side `npm run user:set-role` script.
+
+## 13. Interceptors: token refresh and safe retries
+
+- **AuthInterceptor** adds `Authorization: Bearer <idToken>`. On a `401` it force-refreshes the token and replays the request **once** (marked `authRetried` so it cannot loop). A test caught a bug where the replay re-attached the old token.
+- **RetryInterceptor** retries timeouts/5xx with exponential backoff — but **only** for idempotent requests: GET/PUT/DELETE/HEAD, or a POST that carries an `Idempotency-Key`. Retrying a plain POST could create a duplicate order; with the key, the server returns the original order instead.
+
+> *Interview:* "How do you make network retries safe on mobile?" — "Retry only idempotent operations; for creates, send a client-generated idempotency key that the server enforces with a unique constraint."
+
+## 14. Talking to localhost from the Android emulator
+
+The emulator is a separate virtual machine: `localhost` inside it is the emulator itself. `10.0.2.2` is the emulator's alias for the host machine, so the app uses `http://10.0.2.2:8080` (API) and `10.0.2.2:9099` (Auth emulator). Android blocks plain HTTP by default; debug builds allow it via a manifest placeholder, and release builds turn it off.

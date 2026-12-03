@@ -8,8 +8,8 @@ Single source of truth for what is done, what is next, and why decisions were ma
 |---|---|
 | 0 — Environment audit & plan | ✅ done |
 | 1 — Foundation & backend | ✅ done |
-| 2 — Flutter foundation | ⏳ in progress |
-| 3 — Customer experience | ⬜ |
+| 2 — Flutter foundation | ✅ done |
+| 3 — Customer experience | ⏳ in progress |
 | 4 — Merchant experience | ⬜ |
 | 5 — Advanced integrations | ⬜ |
 | 6 — Quality assurance | ⬜ |
@@ -40,12 +40,17 @@ Single source of truth for what is done, what is next, and why decisions were ma
 | 2026-12-03 | Firebase Auth Emulator with `demo-localcart` project for local dev | Zero cloud setup; Admin SDK verifies emulator tokens. |
 | 2026-12-03 | Simulated payment provider as default; Razorpay test mode optional | Razorpay keys need an account; simulated path is labelled everywhere. |
 | 2026-12-03 | Single-store cart | Each order maps to one merchant → simple isolation & fulfilment. |
+| 2026-12-03 | Flutter 3.50 `package:material_ui` (not `flutter/material.dart`) | Material moved out of the framework in 3.50; the old import is deprecated. |
+| 2026-12-03 | Riverpod 3 + GoRouter, feature-first folders (data / domain / application / presentation) | Testable state without BuildContext; routing redirect is a pure, unit-tested function. |
+| 2026-12-03 | Google sign-in via `FirebaseAuth.signInWithProvider` (no `google_sign_in` package) | Works against the Auth emulator and needs no extra OAuth client setup for local dev. |
+| 2026-12-03 | Release APK disallows cleartext HTTP unless built with `-P allowCleartext=true` | Debug talks to the laptop over HTTP; release should only use HTTPS. |
 
 ## Blockers / needs user
 
-- None yet. Later (optional, free): a Firebase project for Google Sign-In + FCM on a real device; Razorpay test keys.
+- None. Known cosmetic gap: default Flutter launch splash (to brand in Phase 6). Later (optional, free): a Firebase project for Google Sign-In + FCM on a real device; Razorpay test keys.
 
 ## Log
 
 - 2026-12-03 — Phase 0: environment audit, architecture/schema/API plan (`docs/ARCHITECTURE.md`), repo initialised.
 - 2026-12-03 — Phase 1: Express/TypeScript API, schema + migrations, seed data, Firebase token auth + roles, catalogue/cart/wishlist/addresses, orders with atomic reservation, simulated + Razorpay providers, merchant APIs, analytics. 67 vitest tests + 30-check E2E smoke test passing. Bug found by tests: search count query parameter (fixed in 585d795).
+- 2026-12-03 — Phase 2: Flutter app scaffold, design system (tokens, theme, Inter font), Dio API client with token-refresh replay and idempotency-aware retries, Firebase Auth (emulator) with backend session exchange, role-based GoRouter shells. `flutter analyze` clean; 21 widget/unit tests passing. Verified on the Android emulator: Priya → customer shell, FreshMart → merchant shell, sign-out → sign-in. Bug found by tests: the 401 replay was re-attaching the stale token (fixed before commit).
