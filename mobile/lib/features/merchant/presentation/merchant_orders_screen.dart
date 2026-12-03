@@ -283,6 +283,7 @@ class _MerchantOrderBodyState extends ConsumerState<_MerchantOrderBody> {
             ],
           ),
         ),
+        OrderDeliveryMap(order: order),
         const SizedBox(height: Space.sm),
         Card(
           child: Padding(

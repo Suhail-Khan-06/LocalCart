@@ -1,8 +1,10 @@
+import 'package:latlong2/latlong.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/theme/tokens.dart';
 import '../../../../core/utils/formatters.dart';
 import '../../../../core/widgets/app_image.dart';
+import '../../../../core/widgets/osm_map.dart';
 import '../../../../core/widgets/price.dart';
 import '../../domain/order.dart';
 
@@ -195,6 +197,26 @@ class OrderItemsList extends StatelessWidget {
             ),
           ),
       ],
+    );
+  }
+}
+
+/// Store-to-door map for an order in progress (hidden if either point lacks coordinates).
+class OrderDeliveryMap extends StatelessWidget {
+  const OrderDeliveryMap({super.key, required this.order});
+  final OrderDetail order;
+
+  @override
+  Widget build(BuildContext context) {
+    final storeLat = order.store.latitude, storeLng = order.store.longitude;
+    final lat = (order.deliveryAddress['latitude'] as num?)?.toDouble();
+    final lng = (order.deliveryAddress['longitude'] as num?)?.toDouble();
+    if (order.status.isTerminal || storeLat == null || storeLng == null || lat == null || lng == null) {
+      return const SizedBox.shrink();
+    }
+    return Padding(
+      padding: const EdgeInsets.only(top: Space.sm),
+      child: DeliveryMap(store: LatLng(storeLat, storeLng), destination: LatLng(lat, lng)),
     );
   }
 }

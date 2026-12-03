@@ -1,11 +1,13 @@
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:latlong2/latlong.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/network/api_exception.dart';
 import '../../../core/theme/tokens.dart';
 import '../../../core/widgets/buttons.dart';
+import '../../../core/widgets/osm_map.dart';
 import '../../../core/widgets/states.dart';
 import '../../auth/application/session.dart';
 import '../application/address_providers.dart';
@@ -39,6 +41,10 @@ class _AddressFormScreenState extends ConsumerState<AddressFormScreen> {
   late String _label = widget.initial?.label ?? 'Home';
   late bool _makeDefault = widget.initial?.isDefault ?? false;
   bool _saving = false;
+  // Map pin for distance and delivery-radius checks; kept when editing.
+  late LatLng? _point = widget.initial?.latitude == null || widget.initial?.longitude == null
+      ? null
+      : LatLng(widget.initial!.latitude!, widget.initial!.longitude!);
   Map<String, String> _serverErrors = const {};
 
   bool get _editing => widget.initial != null;
@@ -67,9 +73,8 @@ class _AddressFormScreenState extends ConsumerState<AddressFormScreen> {
       landmark: _nullIfBlank(_landmark.text),
       city: _city.text.trim(),
       pincode: _pincode.text.trim(),
-      // Coordinates are kept when editing; GPS capture is added with location support.
-      latitude: widget.initial?.latitude,
-      longitude: widget.initial?.longitude,
+      latitude: _point?.latitude,
+      longitude: _point?.longitude,
       isDefault: _makeDefault,
     );
     try {
@@ -141,6 +146,10 @@ class _AddressFormScreenState extends ConsumerState<AddressFormScreen> {
               ],
             ),
             const SizedBox(height: Space.xs),
+            Text('PIN ON MAP', style: AppText.overline),
+            const SizedBox(height: Space.xs),
+            LocationPicker(initial: _point, onChanged: (p) => _point = p),
+            const SizedBox(height: Space.md),
             Text('CONTACT', style: AppText.overline),
             const SizedBox(height: Space.xs),
             _field(_name, 'Recipient name', 'recipient_name', validator: (v) => AddressValidators.required(v, 'a name')),

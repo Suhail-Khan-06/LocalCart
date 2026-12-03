@@ -219,6 +219,7 @@ class _OrderBodyState extends ConsumerState<_OrderBody> {
             ],
           ),
         ),
+        OrderDeliveryMap(order: order),
         const SizedBox(height: Space.sm),
         // ---- Items ----
         Card(
