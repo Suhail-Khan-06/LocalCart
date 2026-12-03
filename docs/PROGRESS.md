@@ -10,10 +10,10 @@ Single source of truth for what is done, what is next, and why decisions were ma
 | 1 — Foundation & backend | ✅ done |
 | 2 — Flutter foundation | ✅ done |
 | 3 — Customer experience | ✅ done |
-| 4 — Merchant experience | ⏳ in progress |
-| 5 — Advanced integrations | ⬜ |
-| 6 — Quality assurance | ⬜ |
-| 7 — Portfolio preparation | ⬜ |
+| 4 — Merchant experience | ✅ done |
+| 5 — Advanced integrations | 🟡 location/maps done; FCM client + Razorpay checkout not built (see blockers) |
+| 6 — Quality assurance | ✅ done (CI written, not yet run on GitHub) |
+| 7 — Portfolio preparation | ✅ done, except publishing (awaiting approval) |
 
 ## Environment (audited 2026-12-03)
 
@@ -48,13 +48,26 @@ Single source of truth for what is done, what is next, and why decisions were ma
 | 2026-12-03 | Model tests parse JSON captured from the real local API | Catches app/backend contract drift. |
 | 2026-12-03 | Product photos from Wikimedia Commons (free licences only), pinned in a manifest with generated attribution | ₹0 budget, legally reusable, reproducible. |
 | 2026-12-03 | Release APK disallows cleartext HTTP unless built with `-P allowCleartext=true` | Debug talks to the laptop over HTTP; release should only use HTTPS. |
+| 2026-12-03 | OpenStreetMap tiles via `flutter_map`, tile URL configurable | No API key or billing; attribution shown; can move off the public tile server. |
+| 2026-12-03 | Geolocator forced onto Android `LocationManager` | Fused provider prompted for Google Location Accuracy and failed silently when declined. |
+| 2026-12-03 | Stock edited only through an atomic stock endpoint, not the product form | Prevents a form save from overwriting concurrent checkout reservations. |
+| 2026-12-03 | FCM client and Razorpay checkout left unbuilt | Both need third-party accounts; the core app must run with none. Server sides exist and are labelled as unverified. |
 
 ## Blockers / needs user
 
-- None. Known cosmetic gap: default Flutter launch splash (to brand in Phase 6). Later (optional, free): a Firebase project for Google Sign-In + FCM on a real device; Razorpay test keys.
+- **GitHub publishing**: needs your explicit approval (repository name, public/private). Nothing has been pushed; CI runs only after the first push.
+- **FCM push (optional, free)**: needs a new Firebase project (Spark) + `google-services.json`, then `firebase_messaging` in the app. Not started on the app side.
+- **Razorpay test mode (optional, free)**: needs a Razorpay account and test keys, then the checkout SDK in the app. Server side is written and unit-tested only.
+- **Physical phone / hosting**: steps in `docs/DEPLOYMENT.md`; not executed.
+- Cosmetic: the Android launch splash is the default white screen (the launcher icon is branded).
 
 ## Log
 
 - 2026-12-03 — Phase 0: environment audit, architecture/schema/API plan (`docs/ARCHITECTURE.md`), repo initialised.
 - 2026-12-03 — Phase 1: Express/TypeScript API, schema + migrations, seed data, Firebase token auth + roles, catalogue/cart/wishlist/addresses, orders with atomic reservation, simulated + Razorpay providers, merchant APIs, analytics. 67 vitest tests + 30-check E2E smoke test passing. Bug found by tests: search count query parameter (fixed in 585d795).
 - 2026-12-03 — Phase 2: Flutter app scaffold, design system (tokens, theme, Inter font), Dio API client with token-refresh replay and idempotency-aware retries, Firebase Auth (emulator) with backend session exchange, role-based GoRouter shells. `flutter analyze` clean; 21 widget/unit tests passing. Verified on the Android emulator: Priya → customer shell, FreshMart → merchant shell, sign-out → sign-in. Bug found by tests: the 401 replay was re-attaching the stale token (fixed before commit).
+- 2026-12-03 — Phase 3: customer app: store discovery, search/filters, product detail, single-store cart, wishlist, addresses, checkout with simulated payment sheet, order timeline with polling, in-app notifications, licensed product photos. Model tests against captured API fixtures. Bugs found on the emulator and fixed: duplicate Hero tags (4bc7fc0), stale order list after checkout (d643d63), unreadable chips/switches (d810106).
+- 2026-12-03 — Phase 4: merchant console: dashboard with KPIs and revenue chart, order queue with state-machine actions and reject reasons, catalogue with stock filters and quick restock, product create/edit with validation and photo upload, store settings (16496dd). Emulator testing found and fixed: empty lists not pull-to-refreshable (3273fee), invisible chip labels (f5874f3), dialog controller disposed during close animation (9170281), stale form errors (dae414e).
+- 2026-12-03 — Phase 5 (partial): GPS address pinning with OpenStreetMap picker and store→home delivery map (ac53ccc). LocationManager instead of the fused provider to avoid the Play services accuracy prompt. FCM client and Razorpay checkout deliberately not built (need accounts).
+- 2026-12-03 — Phase 6: backend lint/typecheck clean, 67/67 tests; `flutter analyze` clean, 63/63 tests; release APK (58.9 MB, universal) built and smoke-tested on the emulator (customer checkout end-to-end, merchant dashboard). Branded adaptive launcher icon (1447c10).
+- 2026-12-03 — Phase 7: README with real screenshots, API reference with captured examples, deployment guide (free tiers checked 2026-12-03), interview guide + resume text, GitHub Actions CI, verification report. Corrected architecture doc claims that were never built (Supabase storage, Google Maps links).
