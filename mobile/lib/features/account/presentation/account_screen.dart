@@ -12,7 +12,8 @@ class AccountScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final user = ref.watch(currentUserProvider);
+    final user = ref.watch(maybeCurrentUserProvider);
+    if (user == null) return const Scaffold(); // signing out: the router is about to redirect
     final initials = (user.displayName?.trim().isNotEmpty ?? false)
         ? user.displayName!.trim().split(RegExp(r'\s+')).take(2).map((p) => p[0].toUpperCase()).join()
         : '?';

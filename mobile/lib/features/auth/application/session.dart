@@ -44,9 +44,17 @@ class SessionNotifier extends AsyncNotifier<AppUser?> {
 
 final sessionProvider = AsyncNotifierProvider<SessionNotifier, AppUser?>(SessionNotifier.new);
 
-/// Convenience: the signed-in user (throws if none — only use inside authenticated screens).
+/// The signed-in user, or null. Widgets that stay mounted while signing out (the shell
+/// tabs) watch this one, because they rebuild once more before the router redirects.
+final maybeCurrentUserProvider = Provider<AppUser?>((ref) => ref.watch(sessionProvider).value);
+
+/// Convenience: the signed-in user (throws if none). Use for one-off reads in callbacks.
 final currentUserProvider = Provider<AppUser>((ref) {
   final user = ref.watch(sessionProvider).value;
   if (user == null) throw StateError('No signed-in user');
   return user;
 });
+
+/// The signed-in user's id. Per-user state (cart, wishlist, addresses, notifications)
+/// watches this so it is rebuilt from scratch when a different account signs in.
+final sessionUserIdProvider = Provider<String?>((ref) => ref.watch(sessionProvider.select((s) => s.value?.id)));
