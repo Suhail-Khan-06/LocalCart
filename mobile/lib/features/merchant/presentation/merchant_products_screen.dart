@@ -244,6 +244,7 @@ class _StockButton extends ConsumerWidget {
 Future<Product?> showStockSheet(BuildContext context, WidgetRef ref, Product product) {
   return showModalBottomSheet<Product>(
     context: context,
+    useRootNavigator: true,
     isScrollControlled: true,
     builder: (c) => Padding(
       padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(c).bottom),

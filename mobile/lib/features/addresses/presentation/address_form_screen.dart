@@ -41,6 +41,8 @@ class _AddressFormScreenState extends ConsumerState<AddressFormScreen> {
   late String _label = widget.initial?.label ?? 'Home';
   late bool _makeDefault = widget.initial?.isDefault ?? false;
   bool _saving = false;
+  // Validate on submit first, then live, so a fixed field clears its error as the user types.
+  bool _submitted = false;
   // Map pin for distance and delivery-radius checks; kept when editing.
   late LatLng? _point = widget.initial?.latitude == null || widget.initial?.longitude == null
       ? null
@@ -60,7 +62,10 @@ class _AddressFormScreenState extends ConsumerState<AddressFormScreen> {
   String? _nullIfBlank(String s) => s.trim().isEmpty ? null : s.trim();
 
   Future<void> _save() async {
-    setState(() => _serverErrors = const {});
+    setState(() {
+      _serverErrors = const {};
+      _submitted = true;
+    });
     if (!_form.currentState!.validate()) return;
     setState(() => _saving = true);
     final address = Address(
@@ -111,6 +116,7 @@ class _AddressFormScreenState extends ConsumerState<AddressFormScreen> {
       appBar: AppBar(title: Text(_editing ? 'Edit address' : 'New address')),
       body: Form(
         key: _form,
+        autovalidateMode: _submitted ? AutovalidateMode.onUserInteraction : AutovalidateMode.disabled,
         child: ListView(
           padding: const EdgeInsets.all(Space.md),
           children: [

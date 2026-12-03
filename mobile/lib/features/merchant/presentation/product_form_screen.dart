@@ -94,6 +94,8 @@ class _ProductFormState extends ConsumerState<_ProductForm> {
   late bool _active = _product?.isActive ?? true;
   late bool _featured = _product?.isFeatured ?? false;
   bool _saving = false;
+  // Validate on submit first, then live, so a fixed field clears its error as the user types.
+  bool _submitted = false;
   bool _uploading = false;
   Map<String, String> _serverErrors = const {};
 
@@ -108,7 +110,10 @@ class _ProductFormState extends ConsumerState<_ProductForm> {
   }
 
   Future<void> _save() async {
-    setState(() => _serverErrors = const {});
+    setState(() {
+      _serverErrors = const {};
+      _submitted = true;
+    });
     if (!_form.currentState!.validate()) return;
     final price = parseRupeesToPaise(_price.text)!;
     final mrp = _mrp.text.trim().isEmpty ? price : parseRupeesToPaise(_mrp.text)!;
@@ -185,6 +190,7 @@ class _ProductFormState extends ConsumerState<_ProductForm> {
       appBar: AppBar(title: Text(_editing ? 'Edit product' : 'New product')),
       body: Form(
         key: _form,
+        autovalidateMode: _submitted ? AutovalidateMode.onUserInteraction : AutovalidateMode.disabled,
         child: ListView(
           padding: const EdgeInsets.all(Space.md),
           children: [
