@@ -54,3 +54,7 @@ Thumbs.db
 release/
 *.apk
 *.aab
+
+# ---- Flutter build-time config (dart-define files) ----
+mobile/env/*.json
+!mobile/env/*.example.json
