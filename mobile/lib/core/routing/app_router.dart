@@ -1,0 +1,56 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../features/account/presentation/account_screen.dart';
+import '../../features/auth/application/session.dart';
+import '../../features/auth/presentation/register_screen.dart';
+import '../../features/auth/presentation/session_screens.dart';
+import '../../features/auth/presentation/sign_in_screen.dart';
+import 'placeholder_screen.dart';
+import 'redirect.dart';
+import 'shells.dart';
+
+final rootNavigatorKey = GlobalKey<NavigatorState>();
+
+final routerProvider = Provider<GoRouter>((ref) {
+  // Re-run redirects whenever the session changes (sign-in, sign-out, role loaded).
+  final refresh = ValueNotifier<int>(0);
+  ref.listen(sessionProvider, (_, _) => refresh.value++);
+  ref.onDispose(refresh.dispose);
+
+  return GoRouter(
+    navigatorKey: rootNavigatorKey,
+    initialLocation: '/splash',
+    refreshListenable: refresh,
+    redirect: (context, state) => appRedirect(ref.read(sessionProvider), state.matchedLocation),
+    routes: [
+      GoRoute(path: '/splash', builder: (_, _) => const SplashScreen()),
+      GoRoute(path: '/session-error', builder: (_, _) => const SessionErrorScreen()),
+      GoRoute(path: '/sign-in', builder: (_, _) => const SignInScreen()),
+      GoRoute(path: '/register', builder: (_, _) => const RegisterScreen()),
+
+      // ---- Customer app ----
+      StatefulShellRoute.indexedStack(
+        builder: (_, _, shell) => CustomerShell(shell: shell),
+        branches: [
+          StatefulShellBranch(routes: [GoRoute(path: '/home', builder: (_, _) => const PlaceholderScreen(title: 'Shop'))]),
+          StatefulShellBranch(routes: [GoRoute(path: '/search', builder: (_, _) => const PlaceholderScreen(title: 'Search'))]),
+          StatefulShellBranch(routes: [GoRoute(path: '/orders', builder: (_, _) => const PlaceholderScreen(title: 'Orders'))]),
+          StatefulShellBranch(routes: [GoRoute(path: '/account', builder: (_, _) => const AccountScreen())]),
+        ],
+      ),
+
+      // ---- Merchant console ----
+      StatefulShellRoute.indexedStack(
+        builder: (_, _, shell) => MerchantShell(shell: shell),
+        branches: [
+          StatefulShellBranch(routes: [GoRoute(path: '/merchant', builder: (_, _) => const PlaceholderScreen(title: 'Dashboard'))]),
+          StatefulShellBranch(routes: [GoRoute(path: '/merchant/orders', builder: (_, _) => const PlaceholderScreen(title: 'Orders'))]),
+          StatefulShellBranch(routes: [GoRoute(path: '/merchant/products', builder: (_, _) => const PlaceholderScreen(title: 'Catalogue'))]),
+          StatefulShellBranch(routes: [GoRoute(path: '/merchant/store', builder: (_, _) => const AccountScreen())]),
+        ],
+      ),
+    ],
+  );
+});
