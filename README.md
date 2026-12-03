@@ -75,7 +75,7 @@ More in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) (diagrams, schema, flows) a
 | Razorpay test mode | ⚠️ server provider written and unit-tested with mocked HTTP; **not** run against Razorpay; the app has no Razorpay checkout yet |
 | Push notifications (FCM) | ⚠️ server sender + device-token API written, **not** verified; the app doesn't register for push. In-app notifications work. |
 | Google sign-in | ⚠️ code path exists; not enabled or tested in the hosted Firebase project |
-| Physical phone | ❌ not tested (emulator only) |
+| Physical phone | ✅ release APK installed from GitHub Releases and used against the live API on the owner's Android phone (manual check, no device logs) |
 
 ## Run it locally (Windows / macOS / Linux)
 

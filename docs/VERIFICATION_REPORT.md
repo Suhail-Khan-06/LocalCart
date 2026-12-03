@@ -48,7 +48,7 @@ Legend: **Done + tested**: automated tests and/or a manual run on the emulator Â
 | FCM push | Partial | Server sender + `/devices` API; not verified; app has no `firebase_messaging` |
 | Branded launcher icon | Done | Seen on the emulator home screen |
 | Branded launch splash | Not built | Default white splash |
-| Physical-device run | Not done | Emulator only |
+| Physical-device run | Done (manual) | Owner installed the release APK on their Android phone and reported it working against the live API |
 | Hosting / public URL | Done + tested | Render (free) + Neon (free) + Firebase Spark; see DEPLOYMENT.md |
 | GitHub repository / CI | Done + tested | github.com/Suhail-Khan-06/LocalCart (public); CI green |
 

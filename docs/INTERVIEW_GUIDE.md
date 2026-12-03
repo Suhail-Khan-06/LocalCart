@@ -103,6 +103,6 @@ Android emulator, which found several UI bugs that are now fixed and committed.
 - Payments are simulated; no real gateway was exercised.
 - No push notifications on the device; tracking is polling.
 - Hosted on free tiers: the API sleeps when idle (about 1 minute cold start) and uploaded photos don't survive restarts.
-- Tested on an Android emulator, not a physical phone.
+- Device testing: Android emulator plus a manual check on my own phone; no device matrix or automated UI tests.
 - Distances are straight-line, not road routes.
 - Merchant onboarding is by seed/CLI, not self-service.

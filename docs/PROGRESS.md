@@ -57,7 +57,7 @@ Single source of truth for what is done, what is next, and why decisions were ma
 
 - **FCM push (optional, free)**: the hosted Firebase project now exists; still needs `firebase_messaging` in the app and a service account on the server (kept outside git). Not started on the app side.
 - **Razorpay test mode (optional, free)**: needs a Razorpay account and test keys, then the checkout SDK in the app. Server side is written and unit-tested only.
-- **Physical phone**: not tested (emulator only).
+- Physical phone: owner reports the release APK works on their Android phone (manual check).
 - Cosmetic: the Android launch splash is the default white screen (the launcher icon is branded).
 
 ## Log
