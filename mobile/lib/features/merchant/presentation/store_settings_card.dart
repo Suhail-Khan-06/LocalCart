@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/network/api_exception.dart';
 import '../../../core/theme/tokens.dart';
 import '../../../core/widgets/states.dart';
+import '../../../core/widgets/text_input_dialog.dart';
 import '../application/merchant_providers.dart';
 
 /// Store settings shown on the merchant's Store tab: open/closed, prep time, delivery radius.
@@ -21,34 +22,25 @@ class StoreSettingsCard extends ConsumerWidget {
     required num min,
     required num max,
   }) async {
-    final controller = TextEditingController(
-      text: current is double && current % 1 != 0 ? current.toString() : current.toInt().toString(),
-    );
-    final value = await showDialog<num>(
+    final text = await showDialog<String>(
       context: context,
-      builder: (c) => AlertDialog(
-        title: Text(title),
-        content: TextField(
-          controller: controller,
-          autofocus: true,
-          keyboardType: TextInputType.numberWithOptions(decimal: field == 'delivery_radius_km'),
-          inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[0-9.]'))],
-          decoration: InputDecoration(suffixText: unit, helperText: 'Between $min and $max'),
-        ),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(c), child: const Text('Cancel')),
-          TextButton(
-            onPressed: () {
-              final n = num.tryParse(controller.text);
-              if (n != null && n >= min && n <= max) Navigator.pop(c, field == 'avg_prep_minutes' ? n.round() : n);
-            },
-            child: const Text('Save'),
-          ),
-        ],
+      builder: (_) => TextInputDialog(
+        title: title,
+        initialValue: current is double && current % 1 != 0 ? current.toString() : current.toInt().toString(),
+        keyboardType: TextInputType.numberWithOptions(decimal: field == 'delivery_radius_km'),
+        inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[0-9.]'))],
+        suffixText: unit,
+        helperText: 'Between $min and $max',
+        confirmLabel: 'Save',
+        validate: (v) {
+          final n = num.tryParse(v);
+          return n == null || n < min || n > max ? 'Enter a value between $min and $max' : null;
+        },
       ),
     );
-    controller.dispose();
-    if (value == null) return;
+    if (text == null || !context.mounted) return;
+    final parsed = num.parse(text);
+    final num value = field == 'avg_prep_minutes' ? parsed.round() : parsed;
     try {
       await ref.read(merchantStoreProvider.notifier).save({field: value});
       if (context.mounted) showAppSnack(context, 'Store updated');

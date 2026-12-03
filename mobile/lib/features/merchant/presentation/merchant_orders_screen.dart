@@ -9,6 +9,7 @@ import '../../../core/utils/formatters.dart';
 import '../../../core/widgets/buttons.dart';
 import '../../../core/widgets/price.dart';
 import '../../../core/widgets/states.dart';
+import '../../../core/widgets/text_input_dialog.dart';
 import '../../cart/presentation/cart_screen.dart';
 import '../../notifications/presentation/notification_bell.dart';
 import '../../orders/domain/order.dart';
@@ -154,44 +155,21 @@ class _MerchantOrderBodyState extends ConsumerState<_MerchantOrderBody> {
   }
 
   Future<String?> _askReason() async {
-    final controller = TextEditingController();
-    const reasons = ['Item out of stock', 'Store closing', 'Unable to deliver to this address'];
-    final result = await showDialog<String>(
+    final reason = await showDialog<String>(
       context: context,
-      builder: (c) => AlertDialog(
-        title: Text(order.status == OrderStatus.placed ? 'Reject this order?' : 'Cancel this order?'),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            const Text('The customer is notified, reserved stock is released and any payment is marked for refund.'),
-            const SizedBox(height: Space.sm),
-            Wrap(
-              spacing: Space.xs,
-              runSpacing: Space.xs,
-              children: [for (final r in reasons) ActionChip(label: Text(r), onPressed: () => controller.text = r)],
-            ),
-            const SizedBox(height: Space.sm),
-            TextField(
-              controller: controller,
-              maxLength: 200,
-              decoration: const InputDecoration(hintText: 'Reason (shown to the customer)'),
-            ),
-          ],
-        ),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(c), child: const Text('Keep order')),
-          TextButton(
-            onPressed: () =>
-                Navigator.pop(c, controller.text.trim().isEmpty ? 'Rejected by store' : controller.text.trim()),
-            style: TextButton.styleFrom(foregroundColor: AppColors.danger),
-            child: const Text('Reject'),
-          ),
-        ],
+      builder: (_) => TextInputDialog(
+        title: order.status == OrderStatus.placed ? 'Reject this order?' : 'Cancel this order?',
+        message: 'The customer is notified, reserved stock is released and any payment is marked for refund.',
+        suggestions: const ['Item out of stock', 'Store closing', 'Unable to deliver to this address'],
+        hintText: 'Reason (shown to the customer)',
+        maxLength: 200,
+        cancelLabel: 'Keep order',
+        confirmLabel: order.status == OrderStatus.placed ? 'Reject' : 'Cancel order',
+        destructive: true,
       ),
     );
-    controller.dispose();
-    return result;
+    if (reason == null) return null;
+    return reason.isEmpty ? 'Rejected by store' : reason;
   }
 
   @override
@@ -291,7 +269,7 @@ class _MerchantOrderBodyState extends ConsumerState<_MerchantOrderBody> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text('Items to pack', style: AppText.headline),
+                Text(order.status.isTerminal ? 'Items' : 'Items to pack', style: AppText.headline),
                 const SizedBox(height: Space.xs),
                 OrderItemsList(items: order.items),
               ],
