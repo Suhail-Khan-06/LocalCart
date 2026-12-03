@@ -15,3 +15,68 @@ One deployable backend, split internally into modules (`backend/src/modules/*`),
 `0.1 + 0.2 !== 0.3` in floating point. LocalCart stores every amount as **integer paise** (`₹49.50` → `4950`) and only formats to rupees in the UI.
 
 > *Interview:* "Prices are integer minor units end to end; the client never sends a price, the server computes totals from the database."
+
+## 3. Authentication vs authorization
+
+* **Authentication** = *who are you?* The app signs in with Firebase, receives an **ID token** (a signed JWT that expires after 1 hour), and sends it as `Authorization: Bearer <token>`. The backend verifies the signature, issuer, audience and expiry with the Firebase Admin SDK (`src/middleware/auth.ts`).
+* **Authorization** = *what may you do?* After verification we load the user's **role** from our own `users` table and check it (`requireRole('merchant')`), then check **ownership** in every query (`WHERE merchant_id = $callerStore`).
+* Customers cannot become merchants: no endpoint accepts a `role`; only `npm run user:set-role` (direct DB access) changes it.
+* Accessing someone else's order returns **404, not 403** — we don't confirm that the resource exists.
+
+> *Interview:* "Firebase proves identity; my server decides permissions. Roles live in my database, and every query is scoped by owner, so a valid token alone never grants access to another tenant's data."
+
+## 4. Transactions and atomic inventory (no overselling)
+
+A **transaction** groups writes so they all commit or none do (`src/db/tx.ts`). Checkout reserves stock with one conditional statement per item:
+
+```sql
+UPDATE products SET stock_quantity = stock_quantity - $qty
+WHERE id = $id AND stock_quantity >= $qty
+RETURNING price_paise;
+```
+
+* PostgreSQL takes a **row lock** for the UPDATE. A second buyer's UPDATE waits, then re-checks `stock_quantity >= $qty` against the *committed* value, matches 0 rows, and we roll back their whole order.
+* Items are processed in **product-id order** so two orders never lock rows in opposite order (that would be a **deadlock**).
+* `CHECK (stock_quantity >= 0)` is the last safety net.
+* Proven by `tests/checkout.test.ts`: 8 simultaneous buyers for 1 unit → exactly 1 order.
+
+Alternatives: `SELECT … FOR UPDATE` then UPDATE (pessimistic, two round-trips), or a `version` column (optimistic, retry on conflict). The conditional UPDATE is the simplest correct choice here.
+
+> *Interview:* "Checking stock in application code and then updating is a race (check-then-act). I made the check part of the UPDATE itself, so the database enforces it atomically."
+
+## 5. Idempotency
+
+An operation is **idempotent** if repeating it has the same effect as doing it once. Mobile networks time out, so clients retry.
+
+* **Order creation:** the app generates an `Idempotency-Key` (UUID) per checkout attempt. `UNIQUE (customer_id, idempotency_key)` guarantees one order; a retry returns the original (HTTP 200 instead of 201).
+* **Payment confirmation:** the payment row is locked (`FOR UPDATE`); if it is already `captured` with the same payment id, we return the current state without new side effects. A partial unique index allows only one captured payment per order.
+
+> *Interview:* "Retries are safe because duplicate requests are detected by a unique key at the database level, not by hoping the client won't resend."
+
+## 6. Payment signature verification (HMAC)
+
+The client could lie about "payment succeeded". Razorpay therefore returns a **signature** = `HMAC_SHA256(key_secret, order_id + "|" + payment_id)`. Only Razorpay and our server know `key_secret`, so only they can produce it. The server recomputes it and compares with a **constant-time** comparison (`timingSafeEqual`) to avoid timing leaks.
+
+The **simulated provider** uses exactly the same scheme with a server-held secret, so the verification path is identical — it is labelled as simulated in the API (`is_simulated: true`) and in the app.
+
+> *Interview:* "The amount is set server-side when creating the provider order, and success is only accepted with a valid HMAC signature — the client never decides that a payment succeeded."
+
+## 7. Reservation expiry with `FOR UPDATE SKIP LOCKED`
+
+Stock reserved for unpaid orders is released after 15 minutes by a sweeper (`src/jobs/reservation-sweeper.ts`). It selects expired orders with `FOR UPDATE SKIP LOCKED`: rows currently locked (e.g. a payment being confirmed right now) are skipped instead of waited on, and two sweepers never process the same order. A payment that arrives after expiry is recorded and refunded, never silently re-reserving stock.
+
+## 8. Database migrations
+
+Numbered SQL files (`src/db/migrations/001_….sql`) applied in order, each in its own transaction, and recorded in `schema_migrations`. Every environment (laptop, CI, Supabase) gets an identical schema from the same files.
+
+## 9. Order state machine
+
+Allowed transitions and *who* may perform them live in one table (`src/modules/orders/state-machine.ts`). The UPDATE also includes `AND status = $expected`, so if two requests race (e.g. merchant double-taps "Reject"), only one succeeds — proven by a concurrency test where stock is restored exactly once.
+
+## 10. Testing strategy
+
+| Layer | Tool | What is real |
+|---|---|---|
+| Unit | vitest | pure functions (state machine, signatures, pricing) |
+| Integration | vitest + supertest | Express app + real PostgreSQL; Firebase verification replaced by `TestTokenVerifier` |
+| End-to-end smoke | `scripts/smoke-e2e.mjs` | everything: HTTP server, PostgreSQL, Firebase Auth Emulator tokens |

@@ -7,8 +7,8 @@ Single source of truth for what is done, what is next, and why decisions were ma
 | Phase | Status |
 |---|---|
 | 0 — Environment audit & plan | ✅ done |
-| 1 — Foundation & backend | ⏳ in progress |
-| 2 — Flutter foundation | ⬜ |
+| 1 — Foundation & backend | ✅ done |
+| 2 — Flutter foundation | ⏳ in progress |
 | 3 — Customer experience | ⬜ |
 | 4 — Merchant experience | ⬜ |
 | 5 — Advanced integrations | ⬜ |
@@ -48,3 +48,4 @@ Single source of truth for what is done, what is next, and why decisions were ma
 ## Log
 
 - 2026-12-03 — Phase 0: environment audit, architecture/schema/API plan (`docs/ARCHITECTURE.md`), repo initialised.
+- 2026-12-03 — Phase 1: Express/TypeScript API, schema + migrations, seed data, Firebase token auth + roles, catalogue/cart/wishlist/addresses, orders with atomic reservation, simulated + Razorpay providers, merchant APIs, analytics. 67 vitest tests + 30-check E2E smoke test passing. Bug found by tests: search count query parameter (fixed in 585d795).
